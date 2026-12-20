@@ -6,3 +6,5 @@ global using Microsoft.Maui.Storage;
 global using Microsoft.Maui.Devices;
 global using Microsoft.Maui.ApplicationModel;
 global using Microsoft.Maui.ApplicationModel.DataTransfer;
+global using Microsoft.Maui.Layouts;
+global using Path = System.IO.Path;
