@@ -8,8 +8,12 @@
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
     <Compile Include="$(MSBuildThisFileDirectory)Shared/Platforms/Android/*.cs" Link="Platforms/Android/%(Filename)%(Extension)" />
   </ItemGroup>
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <ApplicationManifest>$(MSBuildThisFileDirectory)Shared/Platforms/Windows/app.manifest</ApplicationManifest>
+  </PropertyGroup>
   <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
     <ApplicationDefinition Include="$(MSBuildThisFileDirectory)Shared/Platforms/Windows/App.xaml" Link="Platforms/Windows/App.xaml" />
     <Compile Include="$(MSBuildThisFileDirectory)Shared/Platforms/Windows/App.xaml.cs" Link="Platforms/Windows/App.xaml.cs" />
+    <AppxManifest Include="$(MSBuildThisFileDirectory)Shared/Platforms/Windows/Package.appxmanifest" Link="Platforms/Windows/Package.appxmanifest" />
   </ItemGroup>
 </Project>

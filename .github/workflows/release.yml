@@ -1,0 +1,98 @@
+name: Build Windows and Android apps
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pocketdesk-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet run --project Tests/PocketDesk.Tests.csproj -c Release
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows, android]
+    runs-on: ${{ matrix.platform == 'windows' && 'windows-latest' || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Set up Java 21
+        if: matrix.platform == 'android'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        if: matrix.platform == 'android'
+        uses: android-actions/setup-android@v3
+      - name: Install Android workload and SDK
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          dotnet workload install maui-android
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build three Android APKs
+        if: matrix.platform == 'android'
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          for app in SideNotes FocusFlow PocketLedger; do
+            dotnet publish "$app/$app.csproj" -f net10.0-android -c Release -p:AndroidPackageFormats=apk -p:AndroidKeyStore=false -o "publish/$app"
+            apk=$(find "publish/$app" -name '*-Signed.apk' -type f -print -quit)
+            test -n "$apk"
+            cp "$apk" "artifacts/$app-Android.apk"
+          done
+      - name: Install Windows workload
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: dotnet workload install maui-windows
+      - name: Build three Windows portable packages
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          New-Item artifacts -ItemType Directory -Force
+          foreach ($app in @('SideNotes','FocusFlow','PocketLedger')) {
+            dotnet publish "$app/$app.csproj" -f net10.0-windows10.0.19041.0 -p:TargetFrameworks=net10.0-windows10.0.19041.0 -c Release -r win-x64 --self-contained true -p:WindowsAppSDKSelfContained=true -p:WindowsPackageType=None -o "publish/$app"
+            if ($LASTEXITCODE -ne 0) { throw "Build failed: $app" }
+            Copy-Item README.md "publish/$app/README.md"
+            Copy-Item LICENSE "publish/$app/LICENSE"
+            Compress-Archive -Path "publish/$app/*" -DestinationPath "artifacts/$app-Windows-x64.zip"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pocketdesk-${{ matrix.platform }}
+          path: artifacts/*
+  release:
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: pocketdesk-*
+          path: artifacts
+          merge-multiple: true
+      - name: Source archive and checksums
+        run: |
+          git archive --format=zip --output=artifacts/PocketDesk-source.zip HEAD
+          cd artifacts
+          sha256sum *.apk *.zip > SHA256SUMS.txt
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v1.0.0-build.${GITHUB_RUN_NUMBER}"
+          gh release create "$tag" artifacts/* --target "$GITHUB_SHA" --title "PocketDesk $tag · 三个 C# 实用 APP" --notes "Windows x64：下载 ZIP，完整解压后运行对应 EXE。Android：下载 APK，这是开发签名版本，不是商店版，升级前请导出 JSON 备份。包含 SideNotes 随手记、FocusFlow 专注清单、PocketLedger 口袋账本。数据本地存储，无云同步，未加密。Windows 未签名；核对 SHA256SUMS.txt。"
