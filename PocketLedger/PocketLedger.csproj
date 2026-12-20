@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationTitle>口袋账本 PocketLedger</ApplicationTitle>
+    <ApplicationId>cn.pocketdesk.ledger</ApplicationId>
+    <DefineConstants>$(DefineConstants);LEDGER_APP</DefineConstants>
+  </PropertyGroup>
+</Project>

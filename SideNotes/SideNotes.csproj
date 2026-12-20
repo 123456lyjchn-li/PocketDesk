@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationTitle>随手记 SideNotes</ApplicationTitle>
+    <ApplicationId>cn.pocketdesk.sidenotes</ApplicationId>
+    <DefineConstants>$(DefineConstants);NOTES_APP</DefineConstants>
+  </PropertyGroup>
+</Project>

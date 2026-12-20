@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationTitle>专注清单 FocusFlow</ApplicationTitle>
+    <ApplicationId>cn.pocketdesk.focusflow</ApplicationId>
+    <DefineConstants>$(DefineConstants);FOCUS_APP</DefineConstants>
+  </PropertyGroup>
+</Project>

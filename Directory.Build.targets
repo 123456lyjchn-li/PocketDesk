@@ -1,0 +1,15 @@
+<Project>
+  <ItemGroup Condition="'$(UseMaui)' == 'true'">
+    <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <MauiIcon Include="$(MSBuildThisFileDirectory)Shared/Resources/appicon.svg" Color="#2563EB" />
+    <MauiSplashScreen Include="$(MSBuildThisFileDirectory)Shared/Resources/splash.svg" Color="#2563EB" BaseSize="128,128" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Platforms/Android/*.cs" Link="Platforms/Android/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <ApplicationDefinition Include="$(MSBuildThisFileDirectory)Shared/Platforms/Windows/App.xaml" Link="Platforms/Windows/App.xaml" />
+    <Compile Include="$(MSBuildThisFileDirectory)Shared/Platforms/Windows/App.xaml.cs" Link="Platforms/Windows/App.xaml.cs" />
+  </ItemGroup>
+</Project>
